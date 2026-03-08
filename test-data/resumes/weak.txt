@@ -1,0 +1,19 @@
+Bob Smith
+bob.smith@email.com
+
+EXPERIENCE
+
+Junior Developer — Random Company (2023–2024)
+- Helped with some coding tasks
+- Used Python occasionally
+- Attended meetings and took notes
+
+Intern — Another Company (2022)
+- Completed assigned tasks
+- Learned about software development
+
+EDUCATION
+Associate Degree — Community College (2022)
+
+SKILLS
+Microsoft Word, Excel, PowerPoint, basic Python, HTML

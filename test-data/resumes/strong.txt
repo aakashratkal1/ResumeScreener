@@ -1,0 +1,37 @@
+Jane Doe
+Senior Software Engineer
+jane.doe@email.com | github.com/janedoe | linkedin.com/in/janedoe
+
+SUMMARY
+Highly experienced software engineer with 10+ years building distributed systems at scale. Expert in Go, Kubernetes, and cloud infrastructure. Led teams of 10-20 engineers and delivered products serving 100M+ users. Strong academic background with an MS in Computer Science from Stanford.
+
+EXPERIENCE
+
+Staff Software Engineer — Acme Corp (2020–Present)
+- Architected and led development of a distributed job scheduling platform in Go handling 2M+ jobs/day
+- Led a team of 12 engineers across 3 time zones, mentoring junior engineers and running design reviews
+- Reduced infrastructure costs by 40% by migrating from monolith to microservices on Kubernetes
+- Implemented observability stack (Prometheus, Grafana, Jaeger) reducing MTTR from 2h to 15min
+- Defined engineering culture, introduced structured code review, and improved deployment frequency 5x
+
+Senior Software Engineer — Beta Systems (2017–2020)
+- Built high-throughput event streaming pipeline in Go processing 500K events/sec with <10ms p99 latency
+- Designed and implemented gRPC-based service mesh for 30+ internal services
+- Contributed to open-source Kubernetes operators; PRs merged into upstream
+- Onboarded and mentored 6 new engineers
+
+Software Engineer — Gamma Labs (2014–2017)
+- Developed RESTful APIs in Go and Python serving 10M+ requests/day
+- Migrated legacy PostgreSQL schema to horizontally sharded architecture
+- Implemented CI/CD pipelines reducing release cycle from 2 weeks to daily
+
+EDUCATION
+MS Computer Science — Stanford University (2014)
+BS Computer Science — University of Michigan (2012)
+
+SKILLS
+Languages: Go (expert), Python, Rust, SQL
+Infrastructure: Kubernetes, Docker, Terraform, AWS, GCP
+Databases: PostgreSQL, Redis, Cassandra, BigQuery
+Observability: Prometheus, Grafana, Jaeger, OpenTelemetry
+Other: gRPC, Kafka, Protobuf, GraphQL, CI/CD (GitHub Actions, ArgoCD)

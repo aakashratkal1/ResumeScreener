@@ -1,0 +1,33 @@
+Alex Johnson
+Software Engineer
+alex.johnson@email.com | github.com/alexj
+
+SUMMARY
+Software engineer with 4 years of experience in backend development. Comfortable with Go and Python, with exposure to cloud environments. Looking to grow into a senior role.
+
+EXPERIENCE
+
+Software Engineer — TechStartup Inc (2022–Present)
+- Built and maintained REST APIs in Go for an e-commerce platform serving 50K daily active users
+- Worked with PostgreSQL and Redis for data storage and caching
+- Participated in on-call rotation; resolved production incidents within SLA
+- Collaborated with frontend team to define API contracts
+
+Software Engineer — Dev Agency LLC (2020–2022)
+- Developed backend services in Python (Django) and Go for various client projects
+- Deployed applications on AWS EC2 and RDS; basic familiarity with Docker
+- Wrote unit tests achieving 60% coverage on key modules
+- Fixed bugs and implemented small features based on product requirements
+
+Junior Developer — Local Software Co (2019–2020)
+- Assisted with development of internal tooling in Python
+- Wrote SQL queries and reports for business stakeholders
+
+EDUCATION
+BS Computer Science — State University (2019)
+
+SKILLS
+Languages: Go, Python, SQL, JavaScript (basic)
+Infrastructure: AWS (EC2, S3, RDS), Docker (basic), Kubernetes (learning)
+Databases: PostgreSQL, MySQL, Redis
+Other: REST APIs, Git, GitHub Actions (basic CI/CD)

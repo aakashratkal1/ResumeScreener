@@ -1,0 +1,20 @@
+# Environment
+.env
+*.env
+
+# Build output
+resume-screener
+*.exe
+
+# Logs (keep structure, ignore content)
+logs/modifications/*.jsonl
+logs/evaluations/*.jsonl
+
+# Go test cache
+*.test
+__debug_bin*
+.claude
+
+.vscode/*
+channel-position-mapping.json
+/open-positions

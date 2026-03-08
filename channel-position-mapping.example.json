@@ -1,0 +1,7 @@
+{
+  "_comment": "Map Slack channel IDs to one or more position names. Copy this file to channel-position-mapping.json and replace the example values.",
+  "C01BACKEND123": ["backend-engineer"],
+  "C02DEVOPS456": ["devops-engineer"],
+  "C03HIRING789": ["backend-engineer", "devops-engineer", "product-manager"],
+  "C04PM000": ["product-manager"]
+}
