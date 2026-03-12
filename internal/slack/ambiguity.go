@@ -11,10 +11,11 @@ import (
 // AmbiguityContext encodes the information needed to resume evaluation after
 // the user clicks a position button. It is JSON-encoded into the button value.
 type AmbiguityContext struct {
-	FileID    string `json:"file_id"`
-	ChannelID string `json:"channel_id"`
-	ThreadTS  string `json:"thread_ts"`
-	UserID    string `json:"user_id"`
+	FileID      string `json:"file_id,omitempty"`      // For PDF resume evaluations
+	LinkedInURL string `json:"linkedin_url,omitempty"` // For LinkedIn profile evaluations
+	ChannelID   string `json:"channel_id"`
+	ThreadTS    string `json:"thread_ts"`
+	UserID      string `json:"user_id"`
 }
 
 // BuildAmbiguityMessage constructs an ephemeral Block Kit message that lists

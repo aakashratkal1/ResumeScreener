@@ -123,20 +123,39 @@ func (h *InteractiveHandler) handlePositionSelect(action BlockAction, payload In
 		return
 	}
 
-	// Download the file again (we don't cache it between interactions).
-	pdfBytes, err := h.downloader.Download(ctx, ambCtx.FileID)
-	if err != nil {
-		h.log.Error("re-downloading file after position select", "error", err.Error())
+	var req *evaluation.Request
+
+	// Handle either PDF resume or LinkedIn profile evaluation
+	if ambCtx.LinkedInURL != "" {
+		// LinkedIn profile evaluation
+		h.log.Info("evaluating LinkedIn profile after position select", "url", ambCtx.LinkedInURL, "position", position)
+		req = &evaluation.Request{
+			LinkedInURL: ambCtx.LinkedInURL,
+			Position:    position,
+			ChannelID:   ambCtx.ChannelID,
+		}
+	} else if ambCtx.FileID != "" {
+		// PDF resume evaluation - download the file again (we don't cache it between interactions)
+		pdfBytes, err := h.downloader.Download(ctx, ambCtx.FileID)
+		if err != nil {
+			h.log.Error("re-downloading file after position select", "error", err.Error())
+			_ = h.poster.PostThreaded(ctx, ambCtx.ChannelID, ambCtx.ThreadTS,
+				errorBlocks("Failed to download the resume file. Please try again."))
+			return
+		}
+		req = &evaluation.Request{
+			ResumeData: pdfBytes,
+			Position:   position,
+			ChannelID:  ambCtx.ChannelID,
+		}
+	} else {
+		h.log.Error("ambiguity context missing both FileID and LinkedInURL")
 		_ = h.poster.PostThreaded(ctx, ambCtx.ChannelID, ambCtx.ThreadTS,
-			errorBlocks("Failed to download the resume file. Please try again."))
+			errorBlocks("Invalid evaluation context. Please try again."))
 		return
 	}
 
-	resp, err := h.evaluator.Evaluate(ctx, &evaluation.Request{
-		ResumeData: pdfBytes,
-		Position:   position,
-		ChannelID:  ambCtx.ChannelID,
-	})
+	resp, err := h.evaluator.Evaluate(ctx, req)
 	if err != nil {
 		h.log.Error("evaluation after position select", "error", err.Error())
 		_ = h.poster.PostThreaded(ctx, ambCtx.ChannelID, ambCtx.ThreadTS,
@@ -240,7 +259,8 @@ func replaceOriginalMessage(responseURL string, blocks []slackgo.Block) {
 	if err != nil {
 		return
 	}
-	resp.Body.Close()}
+	resp.Body.Close()
+}
 
 // errorBlocks returns a simple error Block Kit message.
 func errorBlocks(msg string) []slackgo.Block {

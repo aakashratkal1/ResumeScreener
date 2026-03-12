@@ -11,9 +11,9 @@ import (
 // request ready for the shared engine, the Slack context for posting results,
 // and a flag indicating whether ambiguity resolution is required.
 type NormalizeResult struct {
-	Request           *evaluation.Request
-	SlackCtx          SlackContext
-	AmbiguityRequired bool
+	Request            *evaluation.Request
+	SlackCtx           SlackContext
+	AmbiguityRequired  bool
 	AvailablePositions []string
 }
 
@@ -41,8 +41,8 @@ func NormalizeRequest(
 
 	if resolved.AmbiguityRequired {
 		return &NormalizeResult{
-			SlackCtx:          slackCtx,
-			AmbiguityRequired: true,
+			SlackCtx:           slackCtx,
+			AmbiguityRequired:  true,
 			AvailablePositions: resolved.Available,
 		}, nil
 	}
@@ -83,8 +83,8 @@ func NormalizeMultiRequest(
 
 	if resolved.AmbiguityRequired {
 		return &NormalizeResult{
-			SlackCtx:          slackCtx,
-			AmbiguityRequired: true,
+			SlackCtx:           slackCtx,
+			AmbiguityRequired:  true,
 			AvailablePositions: resolved.Available,
 		}, nil, nil
 	}
@@ -95,6 +95,44 @@ func NormalizeMultiRequest(
 			ResumeData: pdfBytes,
 			Position:   pos,
 			ChannelID:  channelID,
+		}
+	}
+
+	return &NormalizeResult{
+		SlackCtx:          slackCtx,
+		AmbiguityRequired: false,
+	}, requests, nil
+}
+
+// NormalizeLinkedInRequest returns one evaluation.Request per resolved position
+// for LinkedIn profile evaluations. Similar to NormalizeMultiRequest but uses
+// LinkedInURL instead of PDF bytes.
+func NormalizeLinkedInRequest(
+	linkedInURL string,
+	channelID string,
+	explicitPosition string,
+	slackCtx SlackContext,
+	matcher *position.Matcher,
+) (*NormalizeResult, []*evaluation.Request, error) {
+	resolved, err := matcher.Resolve(explicitPosition, channelID)
+	if err != nil {
+		return nil, nil, fmt.Errorf("resolving positions for channel %s: %w", channelID, err)
+	}
+
+	if resolved.AmbiguityRequired {
+		return &NormalizeResult{
+			SlackCtx:           slackCtx,
+			AmbiguityRequired:  true,
+			AvailablePositions: resolved.Available,
+		}, nil, nil
+	}
+
+	requests := make([]*evaluation.Request, len(resolved.Positions))
+	for i, pos := range resolved.Positions {
+		requests[i] = &evaluation.Request{
+			LinkedInURL: linkedInURL,
+			Position:    pos,
+			ChannelID:   channelID,
 		}
 	}
 
