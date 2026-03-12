@@ -56,14 +56,14 @@ func (h *Handler) Evaluate(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var pdfBytes []byte
-	var position, channelID string
+	var position, channelID, linkedInURL string
 	var parseErr error
 
 	ct := r.Header.Get("Content-Type")
 	if strings.HasPrefix(ct, "multipart/form-data") {
-		pdfBytes, position, channelID, parseErr = parseMultipart(r)
+		pdfBytes, position, channelID, linkedInURL, parseErr = parseMultipart(r)
 	} else if strings.HasPrefix(ct, "application/json") {
-		pdfBytes, position, channelID, parseErr = parseJSONBody(r)
+		pdfBytes, position, channelID, linkedInURL, parseErr = parseJSONBody(r)
 	} else {
 		writeBadRequest(w, "unsupported_content_type", "use multipart/form-data or application/json")
 		return
@@ -71,6 +71,12 @@ func (h *Handler) Evaluate(w http.ResponseWriter, r *http.Request) {
 
 	if parseErr != nil {
 		writeBadRequest(w, "invalid_request", parseErr.Error())
+		return
+	}
+
+	// Validate that at least one input source is provided
+	if len(pdfBytes) == 0 && linkedInURL == "" {
+		writeBadRequest(w, "no_input", "provide 'resume' PDF file or 'linkedin_url'")
 		return
 	}
 
@@ -83,9 +89,10 @@ func (h *Handler) Evaluate(w http.ResponseWriter, r *http.Request) {
 	defer cancel()
 
 	req := &evaluation.Request{
-		ResumeData: pdfBytes,
-		Position:   position,
-		ChannelID:  channelID,
+		ResumeData:  pdfBytes,
+		LinkedInURL: linkedInURL,
+		Position:    position,
+		ChannelID:   channelID,
 	}
 
 	resp, err := h.evaluator.Evaluate(ctx, req)
@@ -307,49 +314,59 @@ func (h *Handler) Health(w http.ResponseWriter, r *http.Request) {
 
 // ---- request parsers --------------------------------------------------------
 
-func parseMultipart(r *http.Request) (pdfBytes []byte, posName, channelID string, err error) {
+func parseMultipart(r *http.Request) (pdfBytes []byte, posName, channelID, linkedInURL string, err error) {
 	if err = r.ParseMultipartForm(maxUploadBytes); err != nil {
-		return nil, "", "", errors.New("could not parse multipart form")
+		return nil, "", "", "", errors.New("could not parse multipart form")
 	}
 
+	linkedInURL = strings.TrimSpace(r.FormValue("linkedin_url"))
+
+	// Resume file is optional if LinkedIn URL is provided
 	file, _, err := r.FormFile("resume")
-	if err != nil {
-		return nil, "", "", errors.New("'resume' file field is required")
-	}
-	defer file.Close()
+	if err == nil {
+		defer file.Close()
 
-	data, err := io.ReadAll(io.LimitReader(file, maxUploadBytes+1))
-	if err != nil {
-		return nil, "", "", errors.New("could not read resume file")
-	}
-	if len(data) > maxUploadBytes {
-		return nil, "", "", errors.New("resume file exceeds 10 MB limit")
+		data, err := io.ReadAll(io.LimitReader(file, maxUploadBytes+1))
+		if err != nil {
+			return nil, "", "", "", errors.New("could not read resume file")
+		}
+		if len(data) > maxUploadBytes {
+			return nil, "", "", "", errors.New("resume file exceeds 10 MB limit")
+		}
+		pdfBytes = data
 	}
 
-	return data,
+	return pdfBytes,
 		strings.TrimSpace(r.FormValue("position")),
 		strings.TrimSpace(r.FormValue("channel_id")),
+		linkedInURL,
 		nil
 }
 
-func parseJSONBody(r *http.Request) (pdfBytes []byte, posName, channelID string, err error) {
+func parseJSONBody(r *http.Request) (pdfBytes []byte, posName, channelID, linkedInURL string, err error) {
 	var body struct {
 		ResumeBase64 string `json:"resume_base64"`
+		LinkedInURL  string `json:"linkedin_url"`
 		Position     string `json:"position"`
 		ChannelID    string `json:"channel_id"`
 	}
 	if err = json.NewDecoder(io.LimitReader(r.Body, maxUploadBytes+1024)).Decode(&body); err != nil {
-		return nil, "", "", errors.New("could not parse JSON body")
+		return nil, "", "", "", errors.New("could not parse JSON body")
 	}
-	if body.ResumeBase64 == "" {
-		return nil, "", "", errors.New("'resume_base64' field is required")
+
+	linkedInURL = strings.TrimSpace(body.LinkedInURL)
+
+	// Resume base64 is optional if LinkedIn URL is provided
+	if body.ResumeBase64 != "" {
+		data, err := base64.StdEncoding.DecodeString(body.ResumeBase64)
+		if err != nil {
+			return nil, "", "", "", errors.New("'resume_base64' is not valid base64")
+		}
+		if len(data) > maxUploadBytes {
+			return nil, "", "", "", errors.New("resume file exceeds 10 MB limit")
+		}
+		pdfBytes = data
 	}
-	data, err := base64.StdEncoding.DecodeString(body.ResumeBase64)
-	if err != nil {
-		return nil, "", "", errors.New("'resume_base64' is not valid base64")
-	}
-	if len(data) > maxUploadBytes {
-		return nil, "", "", errors.New("resume file exceeds 10 MB limit")
-	}
-	return data, strings.TrimSpace(body.Position), strings.TrimSpace(body.ChannelID), nil
+
+	return pdfBytes, strings.TrimSpace(body.Position), strings.TrimSpace(body.ChannelID), linkedInURL, nil
 }
