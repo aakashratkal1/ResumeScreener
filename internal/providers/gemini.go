@@ -18,7 +18,7 @@ type GeminiProvider struct {
 // If model is empty it defaults to gemini-2.0-flash.
 func NewGeminiProvider(apiKey, model string) *GeminiProvider {
 	if model == "" {
-		model = "gemini-2.0-flash"
+		model = "gemini-3-flash-preview"
 	}
 	return &GeminiProvider{apiKey: apiKey, model: model}
 }

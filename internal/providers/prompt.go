@@ -1,6 +1,9 @@
 package providers
 
-import "fmt"
+import (
+	"fmt"
+	"time"
+)
 
 // assemblePrompt builds the full LLM prompt from resume text and requirements.
 // Structured XML-like delimiters separate resume content from instructions to
@@ -20,10 +23,12 @@ func assemblePrompt(resumeText, requirementsText string) string {
 %s
 </resume>
 
-Now evaluate the candidate according to the rubric above. Respond only with the JSON object.`,
+Now evaluate the candidate according to the rubric above. Respond only with the JSON object.
+Note: Today's date is %s. Ensure that all the calculation are done based on this date.`,
 		systemPrompt,
 		requirementsText,
 		resumeText,
+		time.Now().Format("2006-01-02"),
 	)
 }
 
