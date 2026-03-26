@@ -5,6 +5,7 @@ An AI-powered resume screening system built in Go. Hiring managers receive struc
 ## Features
 
 - **PDF ingestion** — multipart file upload or JSON base64; validates magic bytes, extracts text, warns on low-quality scans
+- **LinkedIn profile scraping** — evaluate candidates directly from LinkedIn profile URLs; automatically scrapes and formats profile data
 - **Multi-position matching** — evaluate a resume against one or multiple positions in a single request via `channel_id` mapping
 - **Provider abstraction** — primary support for Claude Code CLI; drop-in support for OpenAI, Anthropic, and Google Gemini
 - **Structured scoring** — 1–10 scale with summary, strengths, gaps, and reasoning in every response
@@ -51,9 +52,15 @@ EOF
 ./resume-screener
 # Listening on :8080
 
-# 5. Screen a resume
+# 5. Screen a resume (PDF or LinkedIn)
+# Option 1: PDF resume
 curl -X POST http://localhost:8080/evaluate \
   -F "resume=@candidate.pdf" \
+  -F "position=backend-engineer"
+
+# Option 2: LinkedIn profile URL
+curl -X POST http://localhost:8080/evaluate \
+  -F "linkedin_url=https://www.linkedin.com/in/candidate" \
   -F "position=backend-engineer"
 ```
 
@@ -99,6 +106,7 @@ resume-screener/
 └── internal/
     ├── api/                   # REST API handlers and router
     ├── evaluation/            # PDF extraction, evaluation pipeline
+    ├── linkedin/              # LinkedIn profile scraper
     ├── position/              # Channel-to-position matcher
     ├── providers/             # LLM provider abstraction
     ├── requirements/          # Position requirements manager
@@ -167,6 +175,53 @@ curl -X PUT http://localhost:8080/positions/backend-engineer \
   -H "Content-Type: application/json" \
   -d '{"mode":"append","content":"- Experience with gRPC","confirm":true}'
 ```
+
+---
+
+## LinkedIn Profile Scraping
+
+The system supports evaluating candidates directly from their LinkedIn profile URLs, eliminating the need for PDF resumes.
+
+### How it works
+
+1. **Submit a LinkedIn URL** instead of a PDF resume:
+   ```bash
+   # Via curl
+   curl -X POST http://localhost:8080/evaluate \
+     -F "linkedin_url=https://www.linkedin.com/in/johndoe" \
+     -F "position=backend-engineer"
+
+   # Via JSON
+   curl -X POST http://localhost:8080/evaluate \
+     -H "Content-Type: application/json" \
+     -d '{
+       "linkedin_url": "https://www.linkedin.com/in/johndoe",
+       "position": "backend-engineer"
+     }'
+   ```
+
+2. The scraper extracts:
+   - Name, headline, and location
+   - About/summary section
+   - Work experience (titles, companies, dates, descriptions)
+   - Education (schools, degrees, fields of study)
+   - Skills and languages
+
+3. The extracted profile is formatted as text and evaluated using the same LLM pipeline as PDF resumes.
+
+### Important notes
+
+- **Public profiles only**: The scraper can only access publicly visible LinkedIn profiles. Private or login-required profiles will return an error.
+- **Rate limiting**: LinkedIn may rate-limit or block excessive scraping requests. For production use at scale, consider using LinkedIn's official API.
+- **Best effort parsing**: The scraper uses publicly available HTML content. Profile structure changes by LinkedIn may affect extraction quality.
+- **Valid URL formats**:
+  - `https://www.linkedin.com/in/username`
+  - `https://linkedin.com/in/username`
+  - `https://uk.linkedin.com/in/username` (locale-specific)
+
+### Slack integration
+
+LinkedIn URLs can also be evaluated via Slack by mentioning the bot with a LinkedIn URL (implementation depends on Slack bot configuration).
 
 ---
 
